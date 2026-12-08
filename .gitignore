@@ -1,0 +1,20 @@
+# Secrets & API Keys
+.env
+*.pem
+*.key
+
+# Python Environment
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Datasets & Outputs (keep folder structure via .gitkeep)
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+
+# OS & Logs
+Thumbs.db
+desktop.ini
+*.log
