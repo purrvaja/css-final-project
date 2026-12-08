@@ -26,6 +26,15 @@ No test runner, linter or formatter is configured yet.
 • Data Protection: "Save all raw API responses to data\raw\ with timestamps or caching so we don't exhaust API rate limits during testing. Never read large CSV/JSON files directly into context—write a quick Python snippet to inspect columns and row counts."
 Research Traceability: "When summarizing findings, papers, or data anomalies, save clean Markdown notes in notes\ with dates and source links so they can be cited in the final term report."
 
+## Pipeline
+
+The project audits name-based gender inference tools. The plan and the weekly milestones are in `notes/2026-12-08 Project plan.md`.
+
+- `src/ingest/wikidata.py` (`counts` | `fetch`): gets the ground truth, Wikidata people with ORCID + gender. It queries the **QLever** mirror, because query.wikidata.org times out on these global queries. Raw files are cached per day; `--refresh` re-queries. Names are deliberately taken from OpenAlex, not Wikidata.
+- `src/ingest/openalex.py` (`plan` | `fetch`): gets the OpenAlex author profiles for those ORCIDs. **It has a paid budget:** a free key allows about $1 a day, and each request costs $0.0001. It sends 80 ORCIDs per request, stops by itself when the daily budget runs low, and on rerun skips the batches it already saved. Always run `plan` or `fetch --max-requests N` before a large run. One ORCID can match several "splinter" profiles.
+- `src/db.py` (`build` | `status`): loads the raw files into `data/processed/project.duckdb` and prints the match rate and per-country counts. The `person_profile` view picks one profile per person: the matched profile with the most works.
+- The country variable is the OpenAlex institution country, not Wikidata citizenship (P27), which is missing for 78% of people.
+
 ## Layout and conventions
 
 - `src/ingest/`: code that collects or scrapes data and writes it to `data/raw/`.
