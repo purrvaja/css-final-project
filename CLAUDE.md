@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Final project for a university Computational Social Science course. It's at an early stage: the folder layout exists, but `src/`, `notebooks/`, `docs/` and `notes/` are still empty. Python 3.11, with Jupyter, pandas/numpy, requests/httpx and BeautifulSoup for collecting data.
+
+## Environment
+• We are on Windows. Always execute Python and pip using .venv\Scripts\python.exe and .venv\Scripts\pip.exe. Update requirements.txt whenever adding a new package.
+
+The virtualenv is at `.venv/` (Windows layout).
+
+```powershell
+.venv\Scripts\Activate.ps1          # PowerShell
+pip install -r requirements.txt
+```
+
+Only `ipykernel` and the Jupyter server/nbconvert pieces are installed, not the `notebook` or `jupyterlab` front-ends. Notebooks are meant to be run against this venv's kernel, for example from VS Code. To run one headless: `jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb`.
+
+`requirements.txt` is a full `pip freeze`. After adding a dependency, regenerate it with `pip freeze > requirements.txt` while the venv is active.
+
+No test runner, linter or formatter is configured yet.
+
+• API & Secrets: "Read API keys via python-dotenv from .env. Never hardcode keys or print them to stdout. Document every required variable name in .env.example."
+• Data Protection: "Save all raw API responses to data\raw\ with timestamps or caching so we don't exhaust API rate limits during testing. Never read large CSV/JSON files directly into context—write a quick Python snippet to inspect columns and row counts."
+Research Traceability: "When summarizing findings, papers, or data anomalies, save clean Markdown notes in notes\ with dates and source links so they can be cited in the final term report."
+
+## Layout and conventions
+
+- `src/ingest/`: code that collects or scrapes data and writes it to `data/raw/`.
+- `src/analysis/`: code that turns raw data into `data/processed/` and produces results.
+- `notebooks/`: exploration and reporting. Put reusable logic in `src/` and import it, rather than repeating it across notebooks.
+- `data/raw/` and `data/processed/` are gitignored apart from their `.gitkeep` files. Data never gets committed, so pipelines must be able to rebuild it from source.
+- Secrets (API keys etc.) go in `.env`, which is gitignored, and are loaded with `python-dotenv`. When you add a new variable, put its name with no value in `.env.example`.
