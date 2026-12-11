@@ -32,8 +32,8 @@ Each milestone has a measurable "done when" condition. Progress numbers go into 
 
 ### Week 3: 15–21 Dec, pipeline
 
-- [ ] `src/ingest/openalex.py`: author records for the Wikidata ORCIDs (display name, last known institution country, works count), batched 50 ORCIDs per request, raw responses cached. Check OpenAlex's current API-key and rate-limit rules first. *Done when:* the match rate Wikidata→OpenAlex is known.
-- [ ] Load `people`, `names` and `predictions` tables into DuckDB.
+- [x] `src/ingest/openalex.py`: author records for the Wikidata ORCIDs (display name, last known institution country, works count), batched 80 ORCIDs per request, raw responses cached. Check OpenAlex's current API-key and rate-limit rules first. *Done when:* the match rate Wikidata→OpenAlex is known.
+- [x] Load Wikidata and OpenAlex into DuckDB (`src/db.py`; the `names` and `predictions` tables come with the name cleaning and the tools).
 - [ ] **Choose the 8 countries** by OpenAlex institution country. Aim for at least 1,500 matched people per country and coverage of each region (Western Europe/US, East Asia, South Asia, Southeast Asia, Middle East, Africa, Latin America). *Done when:* the selection rule and counts are written in `notes/`.
 
 ### Weeks 4–5: 22 Dec–4 Jan, names and first tools (holidays, lighter)
@@ -84,3 +84,4 @@ Add one row per week, using the counts the pipeline prints.
 | Date | Wikidata people (ORCID+gender) | Matched in OpenAlex | Countries ≥ 1,500 | Labelled sample | Unique first names | Predictions rows (tool×name×condition) | genderize names done |
 |---|---|---|---|---|---|---|---|
 | 2026-12-08 | 833,943 | – | – | – | – | 0 | 0 |
+| 2026-12-11 | 833,943 | 797,272 ORCIDs (95.9%); 796,115 people with a country | 45 | – | – | 0 | 0 |

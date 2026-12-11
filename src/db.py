@@ -94,9 +94,15 @@ def build() -> None:
         FROM raw_authors, unnest(affiliations) AS t(aff), unnest(aff.years) AS u(y)
     """)
 
-    queried = [o for f in sorted(oa_dir.glob("batch_*.orcids.txt")) for o in f.read_text().split()]
-    con.execute("CREATE OR REPLACE TABLE openalex_queried_orcids (orcid VARCHAR)")
-    con.executemany("INSERT INTO openalex_queried_orcids VALUES (?)", [(o,) for o in queried])
+    # Bulk-load the queried ORCIDs straight from the .orcids.txt files (one per line).
+    # (Row-by-row executemany took >10 min for ~800k ORCIDs.)
+    orcid_glob = (oa_dir / "batch_*.orcids.txt").as_posix()
+    con.execute(f"""
+        CREATE OR REPLACE TABLE openalex_queried_orcids AS
+        SELECT DISTINCT trim(column0) AS orcid
+        FROM read_csv('{orcid_glob}', header=false, columns={{'column0': 'VARCHAR'}}, delim='\\t')
+        WHERE trim(column0) <> ''
+    """)
 
     con.execute(f"""
         CREATE OR REPLACE VIEW person_profile AS

@@ -33,6 +33,7 @@ The project audits name-based gender inference tools. The plan and the weekly mi
 - `src/ingest/wikidata.py` (`counts` | `fetch`): gets the ground truth, Wikidata people with ORCID + gender. It queries the **QLever** mirror, because query.wikidata.org times out on these global queries. Raw files are cached per day; `--refresh` re-queries. Names are deliberately taken from OpenAlex, not Wikidata.
 - `src/ingest/openalex.py` (`plan` | `fetch`): gets the OpenAlex author profiles for those ORCIDs. **It has a paid budget:** a free key allows about $1 a day, and each request costs $0.0001. It sends 80 ORCIDs per request, stops by itself when the daily budget runs low, and on rerun skips the batches it already saved. Always run `plan` or `fetch --max-requests N` before a large run. One ORCID can match several "splinter" profiles.
 - `src/db.py` (`build` | `status`): loads the raw files into `data/processed/project.duckdb` and prints the match rate and per-country counts. The `person_profile` view picks one profile per person: the matched profile with the most works.
+- `notebooks/explore_data.py`: VS Code `# %%` cell script for browsing the DuckDB database: tables, funnel, distributions, charts, and the `show_person()` / `find_name()` lookups. It opens the database read-only. Close it with the last cell before running `src/db.py build`, because Windows locks the file.
 - The country variable is the OpenAlex institution country, not Wikidata citizenship (P27), which is missing for 78% of people.
 
 ## Layout and conventions

@@ -158,7 +158,7 @@ class Client:
             if r.status_code in (401, 403):
                 raise SystemExit(f"HTTP {r.status_code}: check OPENALEX_API_KEY in .env")
             r.raise_for_status()
-        raise RuntimeError("Request failed after retries")
+        raise RuntimeError("request kept failing after 6 attempts (~5 min); network down?")
 
 
 def fetch_batch(client: Client, orcids: list[str]) -> list[dict]:
@@ -208,9 +208,12 @@ def cmd_plan(args: argparse.Namespace) -> None:
     todo = len(batches) - done
     budget = 1.0 if os.getenv("OPENALEX_API_KEY") else 0.10
     print(f"Done: {done:,}  To do: {todo:,}")
+    # Requests are sequential: ~0.9 s each was measured on 10 Dec 2026, so the
+    # response time, not --rate, usually sets the pace.
+    seconds = todo * max(0.9, 1 / args.rate)
     print(
         f"Estimated cost: ~${todo * COST_PER_REQUEST:.2f} (+ a few extra pages), "
-        f"~{todo / args.rate / 60:.0f} min at {args.rate}/s"
+        f"~{seconds / 3600:.1f} h of fetching (~0.9 s per request)"
     )
     print(f"Daily budget: ${budget:.2f} ({'API key found' if budget == 1.0 else 'NO API key'}) "
           f"-> about {math.ceil(todo * COST_PER_REQUEST / (budget - args.reserve_usd))} day(s)")
@@ -251,6 +254,9 @@ def cmd_fetch(args: argparse.Namespace) -> None:
         print(f"Budget resets at midnight UTC ({reset.astimezone():%d %b %H:%M} local). Rerun to resume.")
     except RequestCapReached as exc:
         print(f"\nStopped: {exc}.")
+    except RuntimeError as exc:
+        # e.g. network gone for several minutes (laptop asleep, Wi-Fi dropped)
+        print(f"\nStopped: {exc}. Finished batches are saved; rerun to resume.")
     except KeyboardInterrupt:
         print("\nInterrupted. Finished batches are saved; rerun to resume.")
 
