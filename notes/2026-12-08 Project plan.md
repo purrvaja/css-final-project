@@ -38,9 +38,9 @@ Each milestone has a measurable "done when" condition. Progress numbers go into 
 
 ### Weeks 4–5: 22 Dec–4 Jan, names and first tools (holidays, lighter)
 
-- [ ] Name cleaning: extract first names; flag initials-only and hyphenated names. *Done when:* a table shows how many people are lost at each step.
+- [x] Name cleaning: extract first names; flag initials-only and hyphenated names. *Done when:* a table shows how many people are lost at each step. (`src/analysis/names.py`; 771,166 usable, see `2026-12-14 Name cleaning and WGND setup.md`)
 - [ ] Draw the stratified labelled sample and list its unique first names and unique name+country pairs.
-- [ ] Download WGND 2.0 and run the lookup. *Done when:* the WGND predictions are in `predictions`.
+- [ ] Download WGND 2.0 and run the lookup. *Done when:* the WGND predictions are in `predictions`. (Downloaded and loaded; lookup ready and dry-run checked: `src/analysis/predict_wgnd.py run`.)
 - [ ] Start genderize.io on the unique names. *Done when:* names done / total is logged daily.
 - [ ] LLM pilot: 200 names × 3 input conditions (first name / first name + country / full name) × 2–3 prompt wordings. *Done when:* the protocol is frozen in `notes/` (model tag, prompt, temperature 0, batch size).
 
@@ -85,3 +85,4 @@ Add one row per week, using the counts the pipeline prints.
 |---|---|---|---|---|---|---|---|
 | 2026-12-08 | 833,943 | – | – | – | – | 0 | 0 |
 | 2026-12-11 | 833,943 | 797,272 ORCIDs (95.9%); 796,115 people with a country | 45 | – | – | 0 | 0 |
+| 2026-12-14 | 833,943 | 797,272 ORCIDs (95.9%); 771,166 with a usable given name + country | 45 | – | 50,254 (123,255 name×country) | 0 | 0 |
